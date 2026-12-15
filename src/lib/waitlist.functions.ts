@@ -90,17 +90,23 @@ export const joinWaitlist = createServerFn({ method: "POST" })
       console.error("Failed to record waitlist attempt:", attemptError);
     }
 
-    const { error: dbError } = await supabaseAdmin
-      .from("waitlist_emails")
-      .insert({ email });
+    const { error: dbError } = await supabaseAdmin.from("waitlist_emails").insert({ email });
 
     if (dbError) {
       if (dbError.code === "23505") {
         return { ok: false, error: "Este correo ya está registrado." };
       }
       console.error("Waitlist insert failed:", dbError);
-      return { ok: false, error: "No pudimos guardar tu correo. Inténtalo de nuevo en unos segundos." };
+      return {
+        ok: false,
+        error: "No pudimos guardar tu correo. Inténtalo de nuevo en unos segundos.",
+      };
     }
 
-    return { ok: true, email };
+    // Brevo is synchronized only after the local insert succeeds. Provider
+    // failures are logged and absorbed so they never lose a waitlist signup.
+    const { syncWaitlistContactToBrevo } = await import("./brevo.server");
+    const brevoSynced = await syncWaitlistContactToBrevo(email, process.env["BREVO_API_KEY"]);
+
+    return { ok: true, email, brevoSynced };
   });

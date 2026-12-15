@@ -6,6 +6,7 @@
 - [x] Proteger el formulario de waitlist: validación estricta de correos, anti-bot (honeypot), rate limiting por IP y bloqueo de correos temporales.
 - [x] Convertir la sección de preguntas frecuentes en acordeón desplegable.
 - [x] Reordenar landing: hero → waitlist → cómo funciona → beneficios → preguntas frecuentes.
+- [x] Sincronizar nuevos registros con la lista "Vivily Waitlist" de Brevo sin bloquear el guardado local.
 
 ## Pendiente
 - [ ] Configurar un dominio de email propio para poder enviar correos desde Vivily.
